@@ -1,0 +1,795 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>StudentHub — MVP Prototype</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;}
+:root{
+  --bg0:#0f1117;--bg1:#181c25;--bg2:#1f2333;--bg3:#272d3e;
+  --border:#ffffff14;--border2:#ffffff22;
+  --text1:#f0f2f7;--text2:#9ba3b8;--text3:#5c6380;
+  --green:#1D9E75;--green2:#16795a;--green-dim:#0f6e5622;
+  --green-text:#5DCAA5;
+  --accent:#378ADD;--accent-dim:#185fa522;
+  --amber:#EF9F27;--amber-dim:#85490b22;
+  --coral:#D85A30;--coral-dim:#99341d22;
+  --purple:#7F77DD;--purple-dim:#3c348922;
+  --r-sm:8px;--r-md:12px;--r-lg:16px;--r-xl:20px;
+}
+
+body {
+  background: #0a0c12;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  min-height: 100vh;
+  padding: 2rem 1rem;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+}
+
+/* ── PHONE SHELL ── */
+.phone {
+  width: 375px;
+  height: 760px;
+  background: var(--bg0);
+  border-radius: 40px;
+  border: 1.5px solid var(--border2);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+}
+
+/* ── STATUS BAR ── */
+.sbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 12px 22px 0;
+  flex-shrink: 0;
+}
+.sbar-time { font-size: 13px; font-weight: 600; color: var(--text1); }
+.sbar-icon {
+  width: 16px; height: 10px;
+  border: 1.5px solid var(--text2);
+  border-radius: 2px;
+  position: relative;
+}
+.sbar-icon::after {
+  content: '';
+  position: absolute;
+  left: 2px; top: 2px; right: 2px; bottom: 2px;
+  background: var(--text2);
+  border-radius: 1px;
+}
+
+/* ── TOP BAR ── */
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 18px 10px;
+  border-bottom: 0.5px solid var(--border);
+  flex-shrink: 0;
+}
+.logo { font-size: 19px; font-weight: 700; color: var(--text1); letter-spacing: -0.3px; }
+.logo span { color: var(--green); }
+.coin-pill {
+  display: flex; align-items: center; gap: 5px;
+  background: var(--green-dim);
+  border: 0.5px solid #1D9E7544;
+  border-radius: 20px;
+  padding: 5px 11px;
+}
+.coin-pip { width: 8px; height: 8px; background: var(--green); border-radius: 50%; }
+.coin-lbl { font-size: 12px; font-weight: 600; color: var(--green-text); }
+
+/* ── SCREENS ── */
+.screens { flex: 1; overflow: hidden; position: relative; }
+.screen {
+  position: absolute; inset: 0;
+  overflow-y: auto;
+  display: none;
+  flex-direction: column;
+}
+.screen::-webkit-scrollbar { display: none; }
+.screen.active { display: flex; }
+
+/* ── SHARED LABELS ── */
+.slbl {
+  font-size: 10px; font-weight: 600;
+  letter-spacing: 0.08em; text-transform: uppercase;
+  color: var(--text3);
+  margin: 14px 0 8px;
+}
+.slbl:first-child { margin-top: 2px; }
+
+/* ── FEED ── */
+.feed-body { padding: 12px 15px 12px; }
+
+/* Quick Access Chips */
+.quick-scroll {
+  display: flex; gap: 8px;
+  overflow-x: auto; padding-bottom: 4px; margin-bottom: 2px;
+}
+.quick-scroll::-webkit-scrollbar { display: none; }
+.qchip {
+  flex-shrink: 0;
+  display: flex; flex-direction: column; align-items: center; gap: 4px;
+  cursor: pointer;
+}
+.qchip-icon {
+  width: 52px; height: 52px;
+  border-radius: var(--r-md);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 22px;
+  border: 0.5px solid var(--border);
+}
+.qchip-lbl { font-size: 10px; color: var(--text2); white-space: nowrap; }
+.qchip.soon .qchip-icon { opacity: 0.5; }
+.qchip.soon .qchip-lbl { color: var(--text3); }
+.soon-badge {
+  font-size: 8px;
+  background: #ffffff11;
+  color: var(--text3);
+  padding: 1px 5px;
+  border-radius: 6px;
+  margin-top: 1px;
+}
+
+/* Help Cards */
+.hcard {
+  background: var(--bg1);
+  border: 0.5px solid var(--border);
+  border-radius: var(--r-lg);
+  padding: 12px 13px;
+  margin-bottom: 9px;
+}
+.hcard-top { display: flex; align-items: flex-start; gap: 9px; margin-bottom: 8px; }
+.av {
+  width: 34px; height: 34px;
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 12px; font-weight: 600;
+  flex-shrink: 0;
+}
+.av-g { background: #085041; color: #5DCAA5; }
+.av-p { background: #26215C; color: #AFA9EC; }
+.av-b { background: #042C53; color: #85B7EB; }
+.av-a { background: #412402; color: #FAC775; }
+.av-c { background: #4A1B0C; color: #F0997B; }
+
+.cname { font-size: 13px; font-weight: 600; color: var(--text1); }
+.csub  { font-size: 11px; color: var(--text3); margin-top: 1px; }
+.cbody { font-size: 12px; color: var(--text2); line-height: 1.5; margin-bottom: 8px; }
+
+.tags { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 9px; }
+.tag  { font-size: 10px; font-weight: 600; padding: 3px 8px; border-radius: 5px; }
+.tg { background: #0F6E5622; color: #5DCAA5; border: 0.5px solid #1D9E7533; }
+.tb { background: #185FA522; color: #85B7EB; border: 0.5px solid #378ADD33; }
+.ta { background: #85490B22; color: #FAC775; border: 0.5px solid #EF9F2733; }
+.tc { background: #99341D22; color: #F0997B; border: 0.5px solid #D85A3033; }
+.tp { background: #3C348922; color: #AFA9EC; border: 0.5px solid #7F77DD33; }
+
+.cbtns { display: flex; gap: 7px; border-top: 0.5px solid var(--border); padding-top: 9px; }
+.btn-main {
+  flex: 1;
+  background: var(--green); color: #fff;
+  border: none; border-radius: 7px;
+  padding: 7px 10px;
+  font-size: 12px; font-weight: 600;
+  cursor: pointer;
+  font-family: inherit;
+  transition: background 0.15s;
+}
+.btn-main:hover  { background: var(--green2); }
+.btn-main:disabled { background: #1D9E7566; cursor: default; }
+.btn-sec {
+  background: var(--bg2); color: var(--text2);
+  border: 0.5px solid var(--border);
+  border-radius: 7px; padding: 7px 12px;
+  font-size: 12px; font-weight: 500;
+  cursor: pointer; font-family: inherit;
+}
+.btn-sec:hover { background: var(--bg3); }
+
+/* Urgent pulse dot */
+.udot {
+  width: 6px; height: 6px;
+  background: #E24B4A;
+  border-radius: 50%;
+  display: inline-block;
+  margin-right: 3px;
+  vertical-align: middle;
+  animation: pulse 1.4s ease-in-out infinite;
+}
+@keyframes pulse { 0%,100%{opacity:1;} 50%{opacity:0.3;} }
+
+/* Event cards */
+.ev-card {
+  display: flex; align-items: center; gap: 11px;
+  background: var(--bg1);
+  border: 0.5px solid var(--border);
+  border-radius: var(--r-md);
+  padding: 10px 12px;
+  margin-bottom: 8px;
+}
+.ev-date { text-align: center; min-width: 32px; }
+.ev-day { font-size: 17px; font-weight: 700; color: var(--green); line-height: 1; }
+.ev-mon { font-size: 9px; color: var(--text3); text-transform: uppercase; margin-top: 1px; }
+.ev-title { font-size: 12px; font-weight: 600; color: var(--text1); }
+.ev-info  { font-size: 10px; color: var(--text3); margin-top: 2px; }
+
+/* Job cards */
+.job-card {
+  display: flex; align-items: center; gap: 10px;
+  background: var(--bg1);
+  border: 0.5px solid var(--border);
+  border-radius: var(--r-md);
+  padding: 10px 12px;
+  margin-bottom: 8px;
+}
+.job-ico {
+  width: 36px; height: 36px;
+  border-radius: 9px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 16px; flex-shrink: 0;
+}
+.jt { font-size: 12px; font-weight: 600; color: var(--text1); }
+.jm { font-size: 10px; color: var(--text3); margin-top: 1px; }
+.jp { font-size: 11px; font-weight: 600; color: var(--green-text); margin-top: 2px; }
+
+/* ── POST SCREEN ── */
+.post-body { padding: 14px 15px; display: flex; flex-direction: column; gap: 12px; }
+.plbl { font-size: 12px; font-weight: 600; color: var(--text2); }
+.ptextarea {
+  width: 100%;
+  background: var(--bg1);
+  border: 0.5px solid var(--border2);
+  border-radius: var(--r-md);
+  padding: 10px 12px;
+  font-size: 13px; color: var(--text1);
+  resize: none; font-family: inherit; line-height: 1.5;
+}
+.ptextarea::placeholder { color: var(--text3); }
+.ptextarea:focus { outline: none; border-color: var(--green); }
+.chips-row { display: flex; gap: 6px; flex-wrap: wrap; }
+.pchip {
+  background: var(--bg2);
+  border: 0.5px solid var(--border2);
+  border-radius: 20px;
+  padding: 5px 12px;
+  font-size: 11px; color: var(--text2);
+  cursor: pointer; font-family: inherit;
+}
+.pchip.sel {
+  background: var(--green-dim);
+  border-color: #1D9E7544;
+  color: var(--green-text);
+}
+.coin-hint {
+  background: var(--green-dim);
+  border: 0.5px solid #1D9E7533;
+  border-radius: var(--r-md);
+  padding: 9px 12px;
+  font-size: 11px; color: var(--green-text);
+  display: flex; align-items: center; gap: 6px;
+}
+.cpip { width: 8px; height: 8px; background: var(--green); border-radius: 50%; flex-shrink: 0; }
+.btn-post {
+  background: var(--green); color: #fff;
+  border: none; border-radius: var(--r-md);
+  padding: 13px; font-size: 14px; font-weight: 600;
+  cursor: pointer; width: 100%; font-family: inherit;
+}
+.btn-post:hover { background: var(--green2); }
+
+/* ── MESSAGES SCREEN ── */
+.chat-body { display: flex; flex-direction: column; flex: 1; }
+.chat-hdr {
+  padding: 12px 16px;
+  border-bottom: 0.5px solid var(--border);
+  display: flex; align-items: center; justify-content: space-between;
+  flex-shrink: 0;
+}
+.chat-hdr-t { font-size: 15px; font-weight: 600; color: var(--text1); }
+.chat-list { flex: 1; padding: 8px 0; }
+.cthread {
+  display: flex; align-items: center; gap: 10px;
+  padding: 10px 15px;
+  border-bottom: 0.5px solid var(--border);
+  cursor: pointer;
+}
+.cthread:last-child { border-bottom: none; }
+.ct-info { flex: 1; min-width: 0; }
+.ct-name { font-size: 13px; font-weight: 600; color: var(--text1); }
+.ct-prev { font-size: 11px; color: var(--text3); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ct-time { font-size: 10px; color: var(--text3); flex-shrink: 0; }
+.unread { width: 7px; height: 7px; background: var(--green); border-radius: 50%; flex-shrink: 0; }
+
+/* ── CAMPUS MAP SCREEN ── */
+.map-body { display: flex; flex-direction: column; flex: 1; }
+.map-hdr { padding: 10px 15px; border-bottom: 0.5px solid var(--border); }
+.map-search {
+  width: 100%;
+  background: var(--bg1);
+  border: 0.5px solid var(--border2);
+  border-radius: var(--r-md);
+  padding: 8px 12px;
+  font-size: 13px; color: var(--text1); font-family: inherit;
+}
+.map-search::placeholder { color: var(--text3); }
+.map-search:focus { outline: none; border-color: var(--green); }
+.map-canvas { flex: 1; background: var(--bg1); position: relative; overflow: hidden; min-height: 240px; }
+.map-panel { padding: 10px 14px; border-top: 0.5px solid var(--border); }
+.map-place-row {
+  display: flex; align-items: center; gap: 8px;
+  padding: 7px 0;
+  border-bottom: 0.5px solid var(--border);
+  cursor: pointer;
+}
+.map-place-row:last-child { border-bottom: none; }
+.map-pip { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+.map-place-name { font-size: 12px; font-weight: 500; color: var(--text1); }
+.map-place-dist { font-size: 10px; color: var(--text3); margin-top: 1px; }
+
+/* ── PROFILE SCREEN ── */
+.prof-body { padding: 14px 15px; overflow-y: auto; }
+.prof-body::-webkit-scrollbar { display: none; }
+.prof-hdr {
+  display: flex; flex-direction: column; align-items: center;
+  padding: 8px 0 16px;
+  border-bottom: 0.5px solid var(--border);
+  margin-bottom: 14px;
+}
+.big-av {
+  width: 66px; height: 66px; border-radius: 50%;
+  background: #085041;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 20px; font-weight: 700; color: #5DCAA5;
+  margin-bottom: 9px;
+}
+.pname { font-size: 16px; font-weight: 700; color: var(--text1); }
+.psub  { font-size: 11px; color: var(--text3); margin-top: 2px; }
+.stats-row { display: flex; gap: 8px; margin-top: 12px; width: 100%; }
+.sbox {
+  flex: 1; background: var(--bg1);
+  border: 0.5px solid var(--border);
+  border-radius: var(--r-md);
+  padding: 9px; text-align: center;
+}
+.snum { font-size: 17px; font-weight: 700; color: var(--text1); }
+.slb  { font-size: 9px; color: var(--text3); margin-top: 2px; }
+.menu-r {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 12px 0;
+  border-bottom: 0.5px solid var(--border);
+  cursor: pointer;
+}
+.menu-l { display: flex; align-items: center; gap: 9px; font-size: 13px; color: var(--text1); }
+.menu-ico { font-size: 15px; width: 18px; text-align: center; }
+.menu-arr { font-size: 13px; color: var(--text3); }
+
+/* ── BOTTOM NAV ── */
+.bnav {
+  display: flex;
+  border-top: 0.5px solid var(--border);
+  background: var(--bg0);
+  padding: 8px 0 14px;
+  flex-shrink: 0;
+}
+.ni {
+  flex: 1;
+  display: flex; flex-direction: column; align-items: center; gap: 2px;
+  cursor: pointer; border: none; background: transparent;
+  font-family: inherit; padding: 4px 0;
+}
+.ni-ico  { font-size: 18px; line-height: 1; }
+.ni-lbl  { font-size: 9px; font-weight: 500; color: var(--text3); }
+.ni.active .ni-lbl { color: var(--green); }
+.ni-dot  { width: 4px; height: 4px; border-radius: 50%; background: var(--green); display: none; margin-top: 1px; }
+.ni.active .ni-dot { display: block; }
+
+/* ── TOAST ── */
+.toast {
+  position: absolute;
+  bottom: 76px; left: 50%;
+  transform: translateX(-50%);
+  background: #1D9E75; color: #fff;
+  border-radius: 20px; padding: 7px 16px;
+  font-size: 11px; font-weight: 600;
+  white-space: nowrap;
+  opacity: 0; transition: opacity 0.2s;
+  pointer-events: none; z-index: 20;
+}
+.toast.show { opacity: 1; }
+</style>
+</head>
+<body>
+
+<div class="phone" id="app">
+
+  <!-- Status Bar -->
+  <div class="sbar">
+    <span class="sbar-time">9:41</span>
+    <div style="display:flex;gap:5px;align-items:center;">
+      <span style="font-size:10px;color:#9ba3b8;">LTE</span>
+      <div class="sbar-icon"></div>
+    </div>
+  </div>
+
+  <!-- Top Bar -->
+  <div class="topbar">
+    <span class="logo">Student<span>Hub</span></span>
+    <div class="coin-pill">
+      <div class="coin-pip"></div>
+      <span class="coin-lbl" id="cLbl">48 coins</span>
+    </div>
+  </div>
+
+  <!-- Screens -->
+  <div class="screens">
+
+    <!-- ── FEED ── -->
+    <div class="screen active" id="s-feed">
+      <div class="feed-body">
+
+        <div class="slbl">Quick access</div>
+        <div class="quick-scroll">
+          <div class="qchip" onclick="switchTab('map',2)">
+            <div class="qchip-icon" style="background:#185FA522;">🗺️</div>
+            <span class="qchip-lbl">Campus Map</span>
+          </div>
+          <div class="qchip" onclick="switchTab('post',1)">
+            <div class="qchip-icon" style="background:#1D9E7522;">✍️</div>
+            <span class="qchip-lbl">Post Help</span>
+          </div>
+          <div class="qchip" onclick="switchTab('chat',3)">
+            <div class="qchip-icon" style="background:#85490B22;">💬</div>
+            <span class="qchip-lbl">Messages</span>
+          </div>
+          <div class="qchip soon">
+            <div class="qchip-icon" style="background:#3C348922;">📄</div>
+            <span class="qchip-lbl">Resume AI</span>
+            <span class="soon-badge">Soon</span>
+          </div>
+          <div class="qchip soon">
+            <div class="qchip-icon" style="background:#99341D22;">🤝</div>
+            <span class="qchip-lbl">Referrals</span>
+            <span class="soon-badge">Soon</span>
+          </div>
+          <div class="qchip soon">
+            <div class="qchip-icon" style="background:#08504122;">🎁</div>
+            <span class="qchip-lbl">Discounts</span>
+            <span class="soon-badge">Soon</span>
+          </div>
+          <div class="qchip soon">
+            <div class="qchip-icon" style="background:#41240222;">🍜</div>
+            <span class="qchip-lbl">Food Deals</span>
+            <span class="soon-badge">Soon</span>
+          </div>
+        </div>
+
+        <div class="slbl">Live help requests</div>
+
+        <div class="hcard">
+          <div class="hcard-top">
+            <div class="av av-p">PR</div>
+            <div style="flex:1;">
+              <div class="cname">Priya R. <span style="font-weight:400;color:var(--text3);">· 3rd yr CS</span></div>
+              <div class="csub"><span class="udot"></span>Urgent · 8 min ago</div>
+            </div>
+          </div>
+          <div class="cbody">Need week 7 lecture notes for CSE3150 — missed today due to clinic. Will share mine from week 5 in return!</div>
+          <div class="tags"><span class="tag tb">CSE3150</span><span class="tag tp">Notes</span></div>
+          <div class="cbtns">
+            <button class="btn-main" id="btn1" onclick="helpBtn('btn1',12)">Help (+12 coins)</button>
+            <button class="btn-sec">Chat</button>
+          </div>
+        </div>
+
+        <div class="hcard">
+          <div class="hcard-top">
+            <div class="av av-a">KM</div>
+            <div style="flex:1;">
+              <div class="cname">Karan M. <span style="font-weight:400;color:var(--text3);">· 2nd yr BUS</span></div>
+              <div class="csub">20 min ago</div>
+            </div>
+          </div>
+          <div class="cbody">Can someone submit my BUS2034 assignment on LMS? I'm interstate until Friday — happy to return the favour!</div>
+          <div class="tags"><span class="tag ta">BUS2034</span><span class="tag tc">Task help</span></div>
+          <div class="cbtns">
+            <button class="btn-main" id="btn2" onclick="helpBtn('btn2',8)">Help (+8 coins)</button>
+            <button class="btn-sec">Chat</button>
+          </div>
+        </div>
+
+        <div class="hcard">
+          <div class="hcard-top">
+            <div class="av av-c">SJ</div>
+            <div style="flex:1;">
+              <div class="cname">Sara J. <span style="font-weight:400;color:var(--text3);">· 4th yr IT · Senior</span></div>
+              <div class="csub">1 hr ago</div>
+            </div>
+          </div>
+          <div class="cbody">Offering 1-on-1 doubt sessions for CSE2110 juniors. Work at Deloitte — happy to give referrals to strong candidates!</div>
+          <div class="tags"><span class="tag tg">Mentorship</span><span class="tag tb">Referral</span></div>
+          <div class="cbtns">
+            <button class="btn-main" id="btn3" onclick="helpBtn('btn3',0)">Connect (free)</button>
+            <button class="btn-sec">Chat</button>
+          </div>
+        </div>
+
+        <div class="slbl">Campus events</div>
+        <div class="ev-card">
+          <div class="ev-date"><div class="ev-day">14</div><div class="ev-mon">Jul</div></div>
+          <div><div class="ev-title">La Trobe Careers Fair</div><div class="ev-info">Bundoora · 10am–3pm · Free entry</div></div>
+        </div>
+        <div class="ev-card">
+          <div class="ev-date"><div class="ev-day">18</div><div class="ev-mon">Jul</div></div>
+          <div><div class="ev-title">International Students Mixer</div><div class="ev-info">Agora · 5pm · RSVP required</div></div>
+        </div>
+
+        <div class="slbl">Jobs near campus</div>
+        <div class="job-card">
+          <div class="job-ico" style="background:#08504122;">☕</div>
+          <div style="flex:1;">
+            <div class="jt">Café Assistant</div>
+            <div class="jm">Agora Café · On-campus · 15 hrs/wk</div>
+            <div class="jp">$23.80/hr</div>
+          </div>
+        </div>
+        <div class="job-card">
+          <div class="job-ico" style="background:#0C447C22;">💻</div>
+          <div style="flex:1;">
+            <div class="jt">IT Support Casual</div>
+            <div class="jm">La Trobe IT · 10 hrs/wk</div>
+            <div class="jp">$27.50/hr · Referral available</div>
+          </div>
+        </div>
+        <div style="height:10px;"></div>
+      </div>
+    </div>
+
+    <!-- ── POST ── -->
+    <div class="screen" id="s-post">
+      <div class="post-body">
+        <div>
+          <div class="plbl" style="margin-bottom:6px;">What do you need?</div>
+          <textarea class="ptextarea" rows="4" placeholder="e.g. 'Missed CSE3150 today — can someone share week 7 notes?'"></textarea>
+        </div>
+        <div>
+          <div class="plbl" style="margin-bottom:6px;">Type of help</div>
+          <div class="chips-row" id="cg1">
+            <div class="pchip sel" onclick="selChip(this,'cg1')">Notes</div>
+            <div class="pchip" onclick="selChip(this,'cg1')">Doubts</div>
+            <div class="pchip" onclick="selChip(this,'cg1')">Task help</div>
+            <div class="pchip" onclick="selChip(this,'cg1')">Referral</div>
+            <div class="pchip" onclick="selChip(this,'cg1')">Other</div>
+          </div>
+        </div>
+        <div>
+          <div class="plbl" style="margin-bottom:6px;">Course / subject</div>
+          <div class="chips-row" id="cg2">
+            <div class="pchip sel" onclick="selChip(this,'cg2')">CSE</div>
+            <div class="pchip" onclick="selChip(this,'cg2')">BUS</div>
+            <div class="pchip" onclick="selChip(this,'cg2')">MED</div>
+            <div class="pchip" onclick="selChip(this,'cg2')">ENG</div>
+            <div class="pchip" onclick="selChip(this,'cg2')">LAW</div>
+            <div class="pchip" onclick="selChip(this,'cg2')">ART</div>
+          </div>
+        </div>
+        <div>
+          <div class="plbl" style="margin-bottom:6px;">Urgency</div>
+          <div class="chips-row" id="cg3">
+            <div class="pchip" onclick="selChip(this,'cg3')">Low</div>
+            <div class="pchip sel" onclick="selChip(this,'cg3')">Normal</div>
+            <div class="pchip" onclick="selChip(this,'cg3')">Urgent</div>
+          </div>
+        </div>
+        <div class="coin-hint"><div class="cpip"></div>Helpers earn coins when you mark your request resolved</div>
+        <button class="btn-post" onclick="doPost()">Post request</button>
+      </div>
+    </div>
+
+    <!-- ── CAMPUS MAP ── -->
+    <div class="screen" id="s-map">
+      <div class="map-body">
+        <div class="map-hdr">
+          <input class="map-search" placeholder="Search buildings, labs, rooms…" />
+        </div>
+        <div class="map-canvas">
+          <svg id="mapSvg" style="position:absolute;inset:0;width:100%;height:100%;"></svg>
+        </div>
+        <div class="map-panel">
+          <div style="font-size:10px;font-weight:600;letter-spacing:0.07em;text-transform:uppercase;color:var(--text3);margin-bottom:6px;">Nearby</div>
+          <div class="map-place-row"><div class="map-pip" style="background:#378ADD;"></div><div><div class="map-place-name">Computer Science Lab (CSE-B12)</div><div class="map-place-dist">Block B · 2 min walk</div></div></div>
+          <div class="map-place-row"><div class="map-pip" style="background:#1D9E75;"></div><div><div class="map-place-name">Agora Café</div><div class="map-place-dist">Central · 4 min walk</div></div></div>
+          <div class="map-place-row"><div class="map-pip" style="background:#EF9F27;"></div><div><div class="map-place-name">Main Library</div><div class="map-place-dist">Block D · 5 min walk</div></div></div>
+          <div class="map-place-row"><div class="map-pip" style="background:#D85A30;"></div><div><div class="map-place-name">Lecture Theatre LT4</div><div class="map-place-dist">Block A · 6 min walk</div></div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── MESSAGES ── -->
+    <div class="screen" id="s-chat">
+      <div class="chat-body">
+        <div class="chat-hdr">
+          <span class="chat-hdr-t">Messages</span>
+          <span style="font-size:11px;color:var(--text3);">3 unread</span>
+        </div>
+        <div class="chat-list">
+          <div class="cthread"><div class="av av-p">PR</div><div class="ct-info"><div class="ct-name">Priya R.</div><div class="ct-prev">Thanks so much! Here are week 7 notes 📎</div></div><div style="display:flex;flex-direction:column;align-items:flex-end;gap:4px;"><span class="ct-time">9:38</span><div class="unread"></div></div></div>
+          <div class="cthread"><div class="av av-c">SJ</div><div class="ct-info"><div class="ct-name">Sara J. (Mentor)</div><div class="ct-prev">Send me your CV and I'll look before the fair</div></div><div style="display:flex;flex-direction:column;align-items:flex-end;gap:4px;"><span class="ct-time">8:51</span><div class="unread"></div></div></div>
+          <div class="cthread"><div class="av av-b">AK</div><div class="ct-info"><div class="ct-name">Arnav K.</div><div class="ct-prev">I submitted your assignment — check the email</div></div><div style="display:flex;flex-direction:column;align-items:flex-end;gap:4px;"><span class="ct-time">Yesterday</span><div class="unread"></div></div></div>
+          <div class="cthread"><div class="av av-a">LN</div><div class="ct-info"><div class="ct-name">Lena N.</div><div class="ct-prev">No worries! Happy to help anytime 😊</div></div><span class="ct-time">Mon</span></div>
+          <div class="cthread"><div class="av av-g">RM</div><div class="ct-info"><div class="ct-name">Rahul M.</div><div class="ct-prev">Got the printing done, left it at the library desk</div></div><span class="ct-time">Sun</span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── PROFILE ── -->
+    <div class="screen" id="s-prof">
+      <div class="prof-body">
+        <div class="prof-hdr">
+          <div class="big-av">AR</div>
+          <div class="pname">Arun Raj</div>
+          <div class="psub">La Trobe University · BCS Year 3</div>
+          <div class="stats-row">
+            <div class="sbox"><div class="snum" id="cDisp">48</div><div class="slb">Coins</div></div>
+            <div class="sbox"><div class="snum">12</div><div class="slb">Helped</div></div>
+            <div class="sbox"><div class="snum">4.9</div><div class="slb">Rating</div></div>
+            <div class="sbox"><div class="snum">3</div><div class="slb">Badges</div></div>
+          </div>
+        </div>
+        <div class="slbl">Badges</div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px;">
+          <span class="tag tg">Note Sharer</span>
+          <span class="tag tb">Quick Reply</span>
+          <span class="tag tp">Senior Helper</span>
+        </div>
+        <div class="slbl">Account</div>
+        <div class="menu-r"><div class="menu-l"><span class="menu-ico">🎓</span>My courses</div><span class="menu-arr">›</span></div>
+        <div class="menu-r"><div class="menu-l"><span class="menu-ico">📄</span>My posts</div><span class="menu-arr">›</span></div>
+        <div class="menu-r"><div class="menu-l"><span class="menu-ico">🏆</span>Coin history</div><span class="menu-arr">›</span></div>
+        <div class="menu-r"><div class="menu-l"><span class="menu-ico">🔔</span>Notifications</div><span class="menu-arr">›</span></div>
+        <div class="menu-r" style="border-bottom:none;"><div class="menu-l" style="color:#E24B4A;"><span class="menu-ico">🚪</span>Sign out</div></div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Bottom Nav -->
+  <div class="bnav">
+    <button class="ni active" id="ni0" onclick="switchTab('feed',0)"><span class="ni-ico">🏠</span><div class="ni-dot"></div><span class="ni-lbl">Feed</span></button>
+    <button class="ni" id="ni1" onclick="switchTab('post',1)"><span class="ni-ico">➕</span><div class="ni-dot"></div><span class="ni-lbl">Post</span></button>
+    <button class="ni" id="ni2" onclick="switchTab('map',2)"><span class="ni-ico">🗺️</span><div class="ni-dot"></div><span class="ni-lbl">Map</span></button>
+    <button class="ni" id="ni3" onclick="switchTab('chat',3)"><span class="ni-ico">💬</span><div class="ni-dot"></div><span class="ni-lbl">Chat</span></button>
+    <button class="ni" id="ni4" onclick="switchTab('prof',4)"><span class="ni-ico">👤</span><div class="ni-dot"></div><span class="ni-lbl">Profile</span></button>
+  </div>
+
+  <div class="toast" id="toast"></div>
+</div>
+
+<script>
+let coins = 48;
+const screens = ['feed','post','map','chat','prof'];
+
+function switchTab(name, idx) {
+  screens.forEach(s => document.getElementById('s-'+s).classList.remove('active'));
+  for (let i = 0; i < 5; i++) document.getElementById('ni'+i).classList.remove('active');
+  document.getElementById('s-'+name).classList.add('active');
+  document.getElementById('ni'+idx).classList.add('active');
+  if (name === 'map') drawMap();
+}
+
+function helpBtn(id, reward) {
+  const b = document.getElementById(id);
+  if (b.disabled) return;
+  b.disabled = true;
+  b.textContent = 'Offer sent ✓';
+  if (reward > 0) {
+    coins += reward;
+    document.getElementById('cLbl').textContent = coins + ' coins';
+    document.getElementById('cDisp').textContent = coins;
+    toast('+' + reward + ' coins after completion!');
+  } else {
+    toast('Connection request sent!');
+  }
+}
+
+function doPost() {
+  toast('Request posted to the feed!');
+  document.querySelector('.ptextarea').value = '';
+  setTimeout(() => switchTab('feed', 0), 1200);
+}
+
+function selChip(el, gid) {
+  document.querySelectorAll('#' + gid + ' .pchip').forEach(c => c.classList.remove('sel'));
+  el.classList.add('sel');
+}
+
+function toast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2200);
+}
+
+let mapDrawn = false;
+function drawMap() {
+  if (mapDrawn) return;
+  mapDrawn = true;
+  const svg = document.getElementById('mapSvg');
+  const W = 375, H = 280;
+  svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
+
+  const roads = [
+    [0,110,375,110,18],[140,0,140,280,16],[250,0,250,280,16],
+    [0,195,375,195,14],[60,0,60,110,12]
+  ];
+  roads.forEach(([x,y,x2,y2,w]) => {
+    const r = document.createElementNS('http://www.w3.org/2000/svg','line');
+    r.setAttribute('x1',x); r.setAttribute('y1',y);
+    r.setAttribute('x2',x2); r.setAttribute('y2',y2);
+    r.setAttribute('stroke','#1f2333'); r.setAttribute('stroke-width',w);
+    svg.appendChild(r);
+  });
+
+  const blds = [
+    [70,15,60,85,'Block A\nLT4','#185FA5'],
+    [155,15,80,83,'Block B\nCS Lab','#185FA5'],
+    [255,10,108,88,'Block C\nAdmin','#3C3489'],
+    [155,125,80,58,'Agora\nCafé','#0F6E56'],
+    [255,125,108,58,'Main\nLibrary','#854F0B'],
+    [8,125,122,58,'Student\nUnion','#3C3489'],
+    [8,205,80,64,'Sports\nCentre','#993C1D'],
+    [155,205,80,64,'Car Park','#444441'],
+    [255,205,108,64,'Research\nInstitute','#3C3489'],
+  ];
+  blds.forEach(([x,y,w,h,label,col]) => {
+    const g = document.createElementNS('http://www.w3.org/2000/svg','g');
+    const rect = document.createElementNS('http://www.w3.org/2000/svg','rect');
+    rect.setAttribute('x',x); rect.setAttribute('y',y);
+    rect.setAttribute('width',w); rect.setAttribute('height',h);
+    rect.setAttribute('rx','4');
+    rect.setAttribute('fill',col+'33'); rect.setAttribute('stroke',col+'88');
+    rect.setAttribute('stroke-width','0.5');
+    const lines = label.split('\n');
+    const t1 = document.createElementNS('http://www.w3.org/2000/svg','text');
+    t1.setAttribute('x', x+w/2); t1.setAttribute('y', y+h/2-(lines.length>1?6:0));
+    t1.setAttribute('text-anchor','middle'); t1.setAttribute('dominant-baseline','middle');
+    t1.setAttribute('fill','#f0f2f7'); t1.setAttribute('font-size','8');
+    t1.setAttribute('font-weight','600'); t1.textContent = lines[0];
+    g.appendChild(rect); g.appendChild(t1);
+    if (lines[1]) {
+      const t2 = document.createElementNS('http://www.w3.org/2000/svg','text');
+      t2.setAttribute('x', x+w/2); t2.setAttribute('y', y+h/2+8);
+      t2.setAttribute('text-anchor','middle'); t2.setAttribute('dominant-baseline','middle');
+      t2.setAttribute('fill','#9ba3b8'); t2.setAttribute('font-size','7');
+      t2.textContent = lines[1];
+      g.appendChild(t2);
+    }
+    svg.appendChild(g);
+  });
+
+  const you = document.createElementNS('http://www.w3.org/2000/svg','circle');
+  you.setAttribute('cx','90'); you.setAttribute('cy','154');
+  you.setAttribute('r','6');
+  you.setAttribute('fill','#378ADD'); you.setAttribute('stroke','#f0f2f7');
+  you.setAttribute('stroke-width','2');
+  svg.appendChild(you);
+
+  const ylbl = document.createElementNS('http://www.w3.org/2000/svg','text');
+  ylbl.setAttribute('x','90'); ylbl.setAttribute('y','170');
+  ylbl.setAttribute('text-anchor','middle');
+  ylbl.setAttribute('fill','#9ba3b8'); ylbl.setAttribute('font-size','8');
+  ylbl.textContent = 'You are here';
+  svg.appendChild(ylbl);
+}
+</script>
+
+</body>
+</html>
